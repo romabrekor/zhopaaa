@@ -1,0 +1,12 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - shell: bash
+        run: cargo test 2>&1 | tee log.txt
+      - if: failure()
+        run: |
+          { echo '```'; grep -A8 -E '^error|panicked|FAILED' log.txt | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
